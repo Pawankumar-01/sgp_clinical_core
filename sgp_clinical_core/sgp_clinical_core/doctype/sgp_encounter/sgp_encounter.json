@@ -13,13 +13,16 @@
         "patient_name",
         "age",
         "gender",
+        "blood_group",
         "mobile",
         "appointment",
+        "patient_op_number",
         "lead",
         "encounter_date",
         "review_after",
         "doctor",
         "case_type",
+        "visit_type",
         "status",
         "consent_verified",
         "naming_series",
@@ -29,6 +32,7 @@
         "chief_complaint_sec",
         "chief_complaint",
         "anamnesis",
+        "encounter_context_notes",
         "history_sec",
         "past_medical_history",
         "medication_history",
@@ -39,6 +43,7 @@
         "allergies",
         "personal_history_diet",
         "personal_history_sleep",
+        "personal_history_details",
         "tab_exam",
         "vitals_sec",
         "height_cm",
@@ -52,6 +57,10 @@
         "waist_cm",
         "fore_arm_cm",
         "hip_cm",
+        "bmi",
+        "spo2",
+        "blood_sugar",
+        "pain_score",
         "exam_sec",
         "general_examination",
         "col_break_exam",
@@ -62,6 +71,8 @@
         "sgp_pulse_table",
         "col_break_1",
         "ayurvedic_diagnosis",
+        "ayurvedic_assessment",
+        "assessment_summary",
         "allopathic_diagnosis",
         "review_of_systems",
         "investigation_reports",
@@ -69,6 +80,7 @@
         "supplements_table_sec",
         "sgp_supplements_table",
         "treatment_sec",
+        "treatment_background",
         "sgp_rx",
         "panchakarma",
         "col_break_2",
@@ -151,6 +163,13 @@
             "label": "Gender"
         },
         {
+            "fetch_from": "patient.blood_group",
+            "fieldname": "blood_group",
+            "fieldtype": "Select",
+            "label": "Blood Group",
+            "options": "\nA Positive\nA Negative\nAB Positive\nAB Negative\nB Positive\nB Negative\nO Positive\nO Negative"
+        },
+        {
             "fetch_from": "patient.mobile",
             "fieldname": "mobile",
             "fieldtype": "Data",
@@ -191,6 +210,11 @@
             "options": "\nAyurvedic\nAllopathic\nIntegrated"
         },
         {
+            "fieldname": "visit_type",
+            "fieldtype": "Data",
+            "label": "Visit Type"
+        },
+        {
             "fieldname": "lead",
             "fieldtype": "Link",
             "label": "SGP Lead",
@@ -201,6 +225,11 @@
             "fieldtype": "Link",
             "label": "Appointment",
             "options": "Patient Appointment"
+        },
+        {
+            "fieldname": "patient_op_number",
+            "fieldtype": "Data",
+            "label": "OP Number"
         },
         {
             "fieldname": "consent_verified",
@@ -238,6 +267,11 @@
             "fieldname": "anamnesis",
             "fieldtype": "Text",
             "label": "Anamnesis"
+        },
+        {
+            "fieldname": "encounter_context_notes",
+            "fieldtype": "Small Text",
+            "label": "Encounter Context Notes"
         },
         {
             "fieldname": "history_sec",
@@ -286,7 +320,12 @@
         {
             "fieldname": "personal_history_sleep",
             "fieldtype": "Data",
-            "label": "Sleep (hrs/night)"
+            "label": "Sleep History"
+        },
+        {
+            "fieldname": "personal_history_details",
+            "fieldtype": "Small Text",
+            "label": "Other Personal History"
         },
         {
             "fieldname": "tab_exam",
@@ -353,6 +392,26 @@
             "label": "Hip (cm)"
         },
         {
+            "fieldname": "bmi",
+            "fieldtype": "Float",
+            "label": "BMI"
+        },
+        {
+            "fieldname": "spo2",
+            "fieldtype": "Data",
+            "label": "SpO2"
+        },
+        {
+            "fieldname": "blood_sugar",
+            "fieldtype": "Data",
+            "label": "Blood Sugar"
+        },
+        {
+            "fieldname": "pain_score",
+            "fieldtype": "Data",
+            "label": "Pain Score"
+        },
+        {
             "fieldname": "exam_sec",
             "fieldtype": "Section Break",
             "label": "Physical Examination"
@@ -402,6 +461,16 @@
             "label": "Ayurvedic Diagnosis"
         },
         {
+            "fieldname": "ayurvedic_assessment",
+            "fieldtype": "Small Text",
+            "label": "Ayurvedic Assessment"
+        },
+        {
+            "fieldname": "assessment_summary",
+            "fieldtype": "Small Text",
+            "label": "Assessment & Plan Summary"
+        },
+        {
             "fieldname": "allopathic_diagnosis",
             "fieldtype": "Small Text",
             "label": "Allopathic Diagnosis"
@@ -436,6 +505,11 @@
             "fieldname": "treatment_sec",
             "fieldtype": "Section Break",
             "label": "Prescriptions Summary Text & Therapies"
+        },
+        {
+            "fieldname": "treatment_background",
+            "fieldtype": "Small Text",
+            "label": "Treatment Goals & Background"
         },
         {
             "fieldname": "sgp_rx",

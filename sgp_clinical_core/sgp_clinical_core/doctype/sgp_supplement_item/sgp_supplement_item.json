@@ -18,6 +18,12 @@
   "w7",
   "w8",
   "frequency",
+  "dose",
+  "timing",
+  "duration",
+  "department",
+  "indication",
+  "instructions",
   "remarks_instructions"
  ],
  "fields": [
@@ -33,7 +39,7 @@
    "columns": 1,
    "fieldname": "quantity_mg",
    "fieldtype": "Data",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Qty"
   },
   {
@@ -110,10 +116,40 @@
    "fieldtype": "Small Text",
    "in_list_view": 0,
    "label": "Remarks"
+  },
+  {
+   "fieldname": "dose",
+   "fieldtype": "Data",
+   "label": "Dose"
+  },
+  {
+   "fieldname": "timing",
+   "fieldtype": "Data",
+   "label": "Timing"
+  },
+  {
+   "fieldname": "duration",
+   "fieldtype": "Data",
+   "label": "Duration"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Data",
+   "label": "Department"
+  },
+  {
+   "fieldname": "indication",
+   "fieldtype": "Data",
+   "label": "Indication"
+  },
+  {
+   "fieldname": "instructions",
+   "fieldtype": "Small Text",
+   "label": "Instructions"
   }
  ],
  "istable": 1,
- "modified": "2026-08-06 12:00:00.000000",
+ "modified": "2026-12-19 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "SGP Clinical Core",
  "name": "SGP Supplement Item",

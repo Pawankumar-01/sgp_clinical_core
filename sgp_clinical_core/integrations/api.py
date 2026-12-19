@@ -155,10 +155,13 @@ def validate_encounter_governance(encounter_name: str) -> dict:
     errors = []
     checks = {}
 
-    # Check 1: orientation verified flag
-    checks["orientation_verified"] = bool(enc.orientation_verified)
-    if not enc.orientation_verified:
-        errors.append("Orientation not verified on encounter record")
+    # Check 1: orientation.  SGP Encounter has no orientation_verified field;
+    # orientation is proven by the linked lead's status (Check 3 below), so
+    # only honour the flag when a site has added it.
+    if enc.meta.has_field("orientation_verified"):
+        checks["orientation_verified"] = bool(enc.get("orientation_verified"))
+        if not enc.get("orientation_verified"):
+            errors.append("Orientation not verified on encounter record")
 
     # Check 2: consent verified flag
     checks["consent_verified"] = bool(enc.consent_verified)

@@ -126,14 +126,34 @@ def parse_sgp_rx_text(text, existing_supplements=None):
             "weeks": weeks,
             "start_week": start_week_str,
             "dose": " -> ".join(doses_list) if doses_list else existing.get("dose", ""),
-            "frequency": existing.get("frequency", "BID"),
-            "route": existing.get("route", "PO (Oral)"),
-            "timing": existing.get("timing", "morning and evening"),
+            "frequency": existing.get("frequency", ""),
+            "route": existing.get("route", ""),
+            "timing": existing.get("timing", ""),
             "remarks": existing.get("remarks", None),
             "needs_doctor_confirmation": []
         }
         results.append(supplement)
     return results
+
+
+_STOP_WORDS = ("sos", "as needed", "as required", "stop", "discontinue", "withhold")
+
+
+def _may_continue_weeks(row, wks):
+    """Mirror of the casesheet app's continue_last_week_dose rules."""
+    if (row.duration or "").strip():
+        return False
+    text = " ".join(
+        str(getattr(row, f, "") or "")
+        for f in ("frequency", "timing", "instructions", "remarks_instructions", "dose")
+    ).lower()
+    if any(w in text for w in _STOP_WORDS):
+        return False
+    for cell in wks:
+        c = cell.strip().upper()
+        if c in ("STOP", "--", "SOS"):
+            return False
+    return True
 
 
 class SGPEncounter(Document):
@@ -191,25 +211,31 @@ class SGPEncounter(Document):
                 wks = [row.w1 or "", row.w2 or "", row.w3 or "", row.w4 or "",
                        row.w5 or "", row.w6 or "", row.w7 or "", row.w8 or ""]
                 # Carry the last explicitly-entered dose forward into blank
-                # trailing cells (so a doctor doesn't have to retype "1"
-                # eight times). To mark a supplement as discontinued, type
-                # the literal word "STOP" in the week it ends — that value
-                # will itself carry forward as a visible marker instead of
-                # silently repeating the last dose.
-                last_val = ""
-                for i in range(8):
-                    if wks[i].strip():
-                        last_val = wks[i].strip()
-                    else:
-                        wks[i] = last_val
+                # trailing cells, the same rule the casesheet app applies
+                # (protocols.continue_last_week_dose): never for SOS /
+                # as-needed rows, rows with a stated duration, or rows that
+                # carry a stop instruction, and never past a STOP or "--"
+                # cell.  Nothing is invented for those rows.
+                if _may_continue_weeks(row, wks):
+                    last_val = ""
+                    for i in range(8):
+                        if wks[i].strip():
+                            last_val = wks[i].strip()
+                        else:
+                            wks[i] = last_val
                 row.w1, row.w2, row.w3, row.w4, row.w5, row.w6, row.w7, row.w8 = wks
                 supp_list.append({
                     "name": row.supplement_name or "",
                     "quantity_mg": row.quantity_mg or "",
-                    "start_week": str(row.start_week or "1"),
+                    "start_week": str(row.start_week or ""),
                     "weeks": wks,
-                    "frequency": row.frequency or "BID",
-                    "timing": row.remarks_instructions or "",
+                    "frequency": row.frequency or "",
+                    "dose": row.dose or "",
+                    "timing": row.timing or "",
+                    "duration": row.duration or "",
+                    "department": row.department or "",
+                    "indication": row.indication or "",
+                    "instructions": row.instructions or "",
                     "remarks": row.remarks_instructions or "",
                     "needs_doctor_confirmation": []
                 })
@@ -233,12 +259,18 @@ class SGPEncounter(Document):
                         wks.append("")
                     self.append("sgp_supplements_table", {
                         "supplement_name": item.get("name"),
-                        "quantity_mg": item.get("quantity_mg") or "1000mg",
-                        "start_week": str(item.get("start_week") or "1"),
+                        "quantity_mg": item.get("quantity_mg") or "",
+                        "start_week": str(item.get("start_week") or ""),
                         "w1": wks[0], "w2": wks[1], "w3": wks[2], "w4": wks[3],
                         "w5": wks[4], "w6": wks[5], "w7": wks[6], "w8": wks[7],
-                        "frequency": item.get("frequency") or "BID",
-                        "remarks_instructions": item.get("timing") or item.get("remarks") or ""
+                        "frequency": item.get("frequency") or "",
+                        "dose": item.get("dose") or item.get("dosage") or "",
+                        "timing": item.get("timing") or "",
+                        "duration": item.get("duration") or "",
+                        "department": item.get("department") or "",
+                        "indication": item.get("indication") or "",
+                        "instructions": item.get("instructions") or "",
+                        "remarks_instructions": item.get("remarks") or ""
                     })
 
         # SGP Rx free-text fallback → only used if the structured table is
@@ -333,7 +365,7 @@ def get_patient_history(patient, exclude_encounter=None):
             "rx_quick_summary", "rx_daily_regimen",
             "oil_applications", "breathing_exercises",
             "follow_up", "prognosis", "followup_doc",
-            "review_after",
+            "review_after", "vitals_notes", "doctor_confirmation_pending",
         ],
         order_by="encounter_date desc",
         limit_page_length=50,
@@ -346,8 +378,15 @@ def get_patient_history(patient, exclude_encounter=None):
             fields=[
                 "supplement_name", "quantity_mg", "frequency",
                 "start_week", "remarks_instructions",
+                "dose", "timing", "duration", "instructions",
                 "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8",
             ],
+            order_by="idx",
+        )
+        enc["diet_weeks"] = frappe.get_all(
+            "SGP Diet Week Item",
+            filters={"parent": enc["name"]},
+            fields=["week_range", "diet_type", "diet_items", "notes"],
             order_by="idx",
         )
         enc["pulse_items"] = frappe.get_all(

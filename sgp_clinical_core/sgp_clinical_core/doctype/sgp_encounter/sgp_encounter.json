@@ -33,6 +33,10 @@
         "chief_complaint",
         "anamnesis",
         "encounter_context_notes",
+        "department",
+        "specialty",
+        "payment_context",
+        "appointment_context",
         "history_sec",
         "past_medical_history",
         "medication_history",
@@ -61,6 +65,7 @@
         "spo2",
         "blood_sugar",
         "pain_score",
+        "vitals_notes",
         "exam_sec",
         "general_examination",
         "col_break_exam",
@@ -107,6 +112,7 @@
         "col_break_followup",
         "followup_doc",
         "prognosis",
+        "doctor_confirmation_pending",
         "tab_raw",
         "notes_sec",
         "notes"
@@ -654,13 +660,44 @@
             "fieldname": "notes",
             "fieldtype": "Long Text",
             "label": "Notes"
+        },
+        {
+            "fieldname": "vitals_notes",
+            "fieldtype": "Small Text",
+            "label": "Vitals Notes"
+        },
+        {
+            "fieldname": "department",
+            "fieldtype": "Data",
+            "label": "Department"
+        },
+        {
+            "fieldname": "specialty",
+            "fieldtype": "Data",
+            "label": "Specialty"
+        },
+        {
+            "fieldname": "payment_context",
+            "fieldtype": "Data",
+            "label": "Payment Context"
+        },
+        {
+            "fieldname": "appointment_context",
+            "fieldtype": "Data",
+            "label": "Appointment Context"
+        },
+        {
+            "fieldname": "doctor_confirmation_pending",
+            "fieldtype": "Small Text",
+            "label": "Doctor Confirmation Pending",
+            "description": "Questions the casesheet app could not resolve from the dictation. Clear this once reviewed."
         }
     ],
     "grid_page_length": 50,
     "index_web_pages_for_search": 1,
     "is_submittable": 1,
     "links": [],
-    "modified": "2026-04-29 12:58:00.703136",
+    "modified": "2026-12-19 12:00:00.000000",
     "modified_by": "Administrator",
     "module": "SGP Clinical Core",
     "name": "SGP Encounter",

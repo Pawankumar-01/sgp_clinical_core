@@ -227,7 +227,7 @@ def _notify_encounter(doc_name: str, trigger_event: str) -> None:
                 "name":                 doc.name,
                 "patient":              doc.patient,
                 "status":               doc.status,
-                "orientation_verified": doc.orientation_verified,
+                "orientation_verified": bool(doc.get("orientation_verified")),
                 "consent_verified":     doc.consent_verified,
             },
         }
